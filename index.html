@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="title" content="WeaveMem | Project Homepage">
+  <meta name="description" content="WeaveMem: Scalable Streaming Memory with Interval Dynamics for Vision-Language-Action (VLA) robot manipulation policies.">
+  <meta name="keywords" content="vision-language-action, VLA, robotic manipulation, streaming visual memory, interval dynamics, KV cache reuse, WeaveMem">
+  <meta name="author" content="Duo Xu, Ziyu Wei, Ziqin Wang, Jie Hu, Jiahao Xie, Si Liu">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WeaveMem Project Homepage">
+  <meta property="og:title" content="WeaveMem: Scalable Streaming Memory with Interval Dynamics">
+  <meta property="og:description" content="Streaming anchor-dynamics blocks, DynEx interval compression, and training-free DynSelect readout for long-horizon VLA manipulation.">
+  <meta property="og:image" content="static/images/weavemem/overview.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WeaveMem: Scalable Streaming Memory with Interval Dynamics">
+  <meta name="twitter:description" content="61.17% on RoboMME (85.00% at 9x scale), 30.67% on MIKASA-Robo-VLA-30, 1.68x H100 inference speedup, and real-world bimanual transfer.">
+  <meta name="twitter:image" content="static/images/weavemem/overview.png">
+
+  <title>WeaveMem | Project Homepage</title>
+
+  <link rel="icon" type="image/png" href="cologo/cologo.png">
+  <link rel="apple-touch-icon" href="cologo/cologo.png">
+  <script>
+    (function () {
+      var storageKey = "colalab-project-theme";
+      var savedTheme = null;
+      try {
+        savedTheme = window.localStorage.getItem(storageKey);
+      } catch (error) {}
+      var systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      var theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : systemTheme;
+      document.documentElement.dataset.theme = theme;
+    }());
+  </script>
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css?v=weavemem-202612">
+  <style>
+    .overview-lead {
+      max-width: var(--content-measure);
+      margin: 0 auto;
+    }
+
+    .weavemem-figure {
+      width: min(1120px, 100%);
+      margin: 2.1rem auto 0;
+      padding: 0.95rem;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.06);
+    }
+
+    .weavemem-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .weavemem-figure figcaption {
+      margin-top: 0.8rem;
+      color: #64748b;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .weavemem-figure figcaption strong {
+      color: #1f2937;
+    }
+
+    html[data-theme="dark"] .weavemem-figure {
+      background: #ffffff;
+    }
+
+    .weavemem-dual-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: stretch;
+      width: min(1120px, 100%);
+      margin: 1.6rem auto 0;
+    }
+
+    .weavemem-dual-grid .weavemem-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .weavemem-key-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      width: min(1120px, 100%);
+      margin: 1.4rem auto 0;
+    }
+
+    .weavemem-key-card {
+      min-height: 185px;
+      padding: 1.25rem;
+      border: 1px solid var(--panel-border);
+      border-top: 4px solid var(--key-accent, #ef4b34);
+      border-radius: 8px;
+      background: var(--panel-bg);
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.055);
+    }
+
+    .weavemem-key-card:nth-child(2) {
+      --key-accent: #4f8cff;
+    }
+
+    .weavemem-key-card:nth-child(3) {
+      --key-accent: #2fbf8f;
+    }
+
+    .weavemem-key-card span {
+      color: var(--key-accent, #ef4b34);
+      font-size: 0.78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .weavemem-key-card h3 {
+      margin: 0.45rem 0 0.65rem;
+      color: var(--heading);
+      font-size: 1.18rem;
+      font-weight: 850;
+      line-height: 1.22;
+    }
+
+    .weavemem-key-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .weavemem-benchmark-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(1060px, 100%);
+      margin: 1.6rem auto 0;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel-bg);
+    }
+
+    .weavemem-benchmark-strip span {
+      padding: 0.85rem 0.6rem;
+      border-right: 1px solid var(--panel-border);
+      color: var(--heading);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .weavemem-benchmark-strip span:last-child {
+      border-right: 0;
+    }
+
+    .resource-card-placeholder {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .resource-card-placeholder:hover {
+      background: transparent;
+      transform: none;
+    }
+
+    .coming-soon-pill {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(239, 75, 52, 0.14);
+      color: #ef4b34;
+      font-size: 0.72rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .data-pipeline-step-5 {
+      grid-column: 1 / 3;
+      border-color: rgba(34, 197, 94, 0.32);
+      background: rgba(240, 253, 244, 0.9);
+    }
+
+    html[data-theme="dark"] .data-pipeline-step-5 {
+      background: rgba(20, 83, 45, 0.35);
+    }
+
+    .demo-gallery-viewport {
+      min-height: clamp(320px, 34vw, 440px);
+    }
+
+    .demo-card {
+      top: 8%;
+      width: min(88%, 1040px);
+      aspect-ratio: 16 / 4.6;
+      background: #ffffff;
+      padding: 0.5rem;
+    }
+
+    .demo-card img {
+      object-fit: contain !important;
+      background: #ffffff;
+    }
+
+    @media screen and (max-width: 900px) {
+      .weavemem-dual-grid,
+      .weavemem-key-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .weavemem-key-card {
+        min-height: 0;
+      }
+
+      .weavemem-benchmark-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .weavemem-benchmark-strip span {
+        border-bottom: 1px solid var(--panel-border);
+      }
+
+      .weavemem-benchmark-strip span:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .weavemem-benchmark-strip span:last-child {
+        grid-column: 1 / -1;
+        border-bottom: 0;
+      }
+
+      .data-pipeline-step-5 {
+        grid-column: auto;
+      }
+    }
+  </style>
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    window.ProjectPageConfig = {
+      theme: {
+        defaultMode: "system",
+        storageKey: "colalab-project-theme"
+      },
+      demoAutoplayInterval: 6500,
+      verticalChartAutoplayInterval: 7000,
+      verticalCharts: [
+        {
+          id: "robomme-scaling",
+          title: "RoboMME Data–Compute Scaling (0.3× to 9×)",
+          xAxisTitle: "Training Budget (Data / Steps)",
+          yAxisTitle: "Success (%)",
+          unit: "%",
+          categories: ["0.3× (3K)", "1× (10K)", "3× (30K)", "9× (90K)"],
+          series: [
+            { name: "Current-only π0.5", values: [13.63, 18.00, 18.50, 17.63], color: "#8d9aa6" },
+            { name: "Keyframes (40f)", values: [15.00, 35.00, 39.50, 38.00], color: "#7ca9c4" },
+            { name: "Keyframes (20f)", values: [14.88, 41.50, 56.38, 58.50], color: "#285d91" },
+            { name: "WeaveMem (Ours)", values: [14.38, 49.88, 75.25, 85.00], color: "#ef4b34", highlight: true }
+          ]
+        },
+        {
+          id: "robomme-main",
+          title: "RoboMME Benchmark (16 Tasks, 800 Episodes)",
+          xAxisTitle: "Method",
+          yAxisTitle: "Mean Success (%)",
+          unit: "%",
+          categories: ["Overall Mean"],
+          series: [
+            { name: "Current-only π0.5", values: [17.93], color: "#8d9aa6" },
+            { name: "TokenDrop+Modul", values: [38.04], color: "#7ca9c4" },
+            { name: "MemER", values: [42.38], color: "#4f8cff" },
+            { name: "FrameSamp+Modul", values: [44.51], color: "#285d91" },
+            { name: "WeaveMem (Ours)", values: [61.17], color: "#ef4b34", highlight: true }
+          ]
+        },
+        {
+          id: "mikasa30",
+          title: "MIKASA-Robo-VLA-30 by Task Horizon",
+          xAxisTitle: "Horizon Group (10 Tasks Each)",
+          yAxisTitle: "Success (%)",
+          unit: "%",
+          categories: ["Short", "Medium", "Long", "Overall"],
+          series: [
+            { name: "Current-only π0.5", values: [24.00, 13.00, 1.00, 12.67], color: "#8d9aa6" },
+            { name: "Keyframes", values: [24.00, 19.50, 1.50, 15.00], color: "#285d91" },
+            { name: "WeaveMem (Ours)", values: [42.00, 37.00, 13.00, 30.67], color: "#ef4b34", highlight: true }
+          ]
+        },
+        {
+          id: "dual-yam",
+          title: "Dual YAM Real-Robot Transfer (30 Trials / Task)",
+          xAxisTitle: "Real-World Bimanual Task",
+          yAxisTitle: "Success (%)",
+          unit: "%",
+          categories: ["Whiteboard Writing", "Cup Swapping"],
+          series: [
+            { name: "No History", values: [3.33, 23.33], color: "#8d9aa6" },
+            { name: "Keyframes (2s)", values: [20.00, 30.00], color: "#7ca9c4" },
+            { name: "Keyframes (1s)", values: [26.67, 36.67], color: "#285d91" },
+            { name: "WeaveMem (Ours)", values: [60.00, 63.33], color: "#ef4b34", highlight: true }
+          ]
+        }
+      ],
+      dataPie: {
+        title: "Tokens per 40-Frame Block (104 Total)",
+        caption: "WeaveMem pairs a 64-token visual anchor with 40 DynEx interval tokens (18.75% fewer tokens than 20-frame keyframes' 128 tokens).",
+        labels: ["Visual Anchor (64)", "Interval Dynamics (40)"],
+        values: [64, 40],
+        colors: ["#4f8cff", "#ef6a5b"]
+      },
+      references: [
+        {
+          id: "ref-robomme",
+          label: "[1]",
+          title: "RoboMME: Benchmarking and Understanding Memory for Robotic Generalist Policies",
+          authors: "Dai et al.",
+          venue: "ICML",
+          year: "2026",
+          url: "https://proceedings.mlr.press/v306/dai26c.html"
+        },
+        {
+          id: "ref-mikasa",
+          label: "[2]",
+          title: "MIKASA-Robo-VLA: Benchmarking Memory in VLA Models for Long-Horizon Manipulation",
+          authors: "Cherepanov et al.",
+          venue: "arXiv:2610.00604",
+          year: "2026",
+          url: "https://arxiv.org/abs/2610.00604"
+        }
+      ],
+      footer: {
+        organization: "Colalab",
+        year: 2026
+      },
+      contentTokens: {
+        fontFamily: "Arial, sans-serif",
+        titleFontFamily: "Arial, sans-serif"
+      }
+    };
+
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"], ["$", "$"]],
+        displayMath: [["\\[", "\\]"]]
+      },
+      svg: {
+        fontCache: "global"
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script defer src="static/js/index.js?v=weavemem-202612"></script>
+  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+</head>
+<body>
+  <nav class="page-nav" aria-label="Page sections">
+    <div class="page-nav-inner">
+      <a href="#top" class="page-nav-brand">
+        <img src="cologo/cologo.png" alt="Colalab logo">
+        <span>WeaveMem</span>
+      </a>
+      <div class="page-nav-links">
+        <a href="#overview" data-nav-link>Overview</a>
+        <a href="#model" data-nav-link>Method</a>
+        <a href="#efficiency" data-nav-link>Efficiency</a>
+        <a href="#results" data-nav-link>Results</a>
+        <a href="#real-robot" data-nav-link>Real-Robot</a>
+        <a href="#citation" data-nav-link>Cite</a>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4V1h-1v3zm0 19v-3h-1v3zm8-11h3v-1h-3zM1 12h3v-1H1zm17.1-6.4 2.1-2.1-.7-.7-2.1 2.1zM3.5 20.2l2.1-2.1-.7-.7-2.1 2.1zm14.6-2.8-.7.7 2.1 2.1.7-.7zM4.9 5.6l.7-.7-2.1-2.1-.7.7zM11.5 7A4.5 4.5 0 1 0 16 11.5 4.5 4.5 0 0 0 11.5 7z"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.4 15.1A7.7 7.7 0 0 1 8.9 3.6 9.3 9.3 0 1 0 20.4 15.1z"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <span data-reading-progress></span>
+    </div>
+  </nav>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5l-7 7 1.4 1.4 4.6-4.6V19h2V8.8l4.6 4.6L19 12z"></path>
+    </svg>
+  </button>
+
+  <main>
+    <section class="project-hero" id="top" data-hero>
+      <div class="hero-bubbles" aria-hidden="true">
+        <span class="bubble bubble-1"></span>
+        <span class="bubble bubble-2"></span>
+        <span class="bubble bubble-3"></span>
+        <span class="bubble bubble-4"></span>
+        <span class="bubble bubble-5"></span>
+        <span class="bubble bubble-6"></span>
+        <span class="bubble bubble-7"></span>
+        <span class="bubble bubble-8"></span>
+        <span class="bubble bubble-9"></span>
+        <span class="bubble bubble-10"></span>
+        <span class="bubble bubble-11"></span>
+        <span class="bubble bubble-12"></span>
+        <span class="bubble bubble-13"></span>
+        <span class="bubble bubble-14"></span>
+        <span class="bubble bubble-15"></span>
+        <span class="bubble bubble-16"></span>
+        <span class="bubble bubble-17"></span>
+        <span class="bubble bubble-18"></span>
+        <span class="bubble bubble-19"></span>
+        <span class="bubble bubble-20"></span>
+      </div>
+      <div class="hero-title-wrap">
+        <div class="hero-logo-block" aria-hidden="true">
+          <div class="hero-logo-shell">
+            <img src="cologo/cologo.png" alt="" class="hero-logo-image">
+          </div>
+        </div>
+      </div>
+      <div class="cola-surface" aria-hidden="true">
+        <div class="cola-wave cola-wave-back"></div>
+        <div class="cola-wave cola-wave-front"></div>
+      </div>
+      <div class="hero-title-in-cola">
+        <h1 class="publication-title publication-title-cola" data-hero-title>
+          WeaveMem: Scalable Streaming Memory with Interval Dynamics
+        </h1>
+      </div>
+    </section>
+
+    <section class="after-hero">
+      <div class="container content-narrow">
+        <div class="collapsed-title-bar" data-collapsed-title>
+          <h2 class="collapsed-title">
+            WeaveMem: Scalable Streaming Memory with Interval Dynamics
+          </h2>
+          <div class="after-hero-cola" aria-hidden="true">
+            <div class="after-hero-bubbles">
+              <span class="mini-bubble mini-bubble-1"></span>
+              <span class="mini-bubble mini-bubble-2"></span>
+              <span class="mini-bubble mini-bubble-3"></span>
+              <span class="mini-bubble mini-bubble-4"></span>
+              <span class="mini-bubble mini-bubble-5"></span>
+              <span class="mini-bubble mini-bubble-6"></span>
+              <span class="mini-bubble mini-bubble-7"></span>
+              <span class="mini-bubble mini-bubble-8"></span>
+            </div>
+            <div class="after-hero-cola-wave after-hero-cola-wave-back"></div>
+            <div class="after-hero-cola-wave after-hero-cola-wave-front"></div>
+          </div>
+        </div>
+
+        <div class="authors-block">
+          <div class="author-line author-line-blue">
+            <span class="author-block">Duo Xu<sup>1,*</sup></span>
+            <span class="author-block">Ziyu Wei<sup>1,*</sup></span>
+            <span class="author-block">Ziqin Wang<sup>1</sup></span>
+            <span class="author-block">Jie Hu<sup>2</sup></span>
+            <span class="author-block">Jiahao Xie<sup>1</sup></span>
+            <span class="author-block">Si Liu<sup>1</sup></span>
+          </div>
+
+          <p class="authors-note">* Equal contribution</p>
+
+          <div class="affiliation-line">
+            <span>1. Colab, Beihang University</span>
+            <span>2. Meituan</span>
+          </div>
+        </div>
+
+        <div class="resource-grid">
+          <a href="#citation" class="resource-card">
+            <iconify-icon class="resource-icon resource-icon-paper" icon="academicons:arxiv" aria-hidden="true"></iconify-icon>
+            <span>Paper <small class="coming-soon-pill">Preprint</small></span>
+          </a>
+          <a href="https://github.com/Wyatt2021/WeaveMem" target="_blank" rel="noopener noreferrer" class="resource-card">
+            <iconify-icon class="resource-icon resource-icon-code" icon="simple-icons:github" aria-hidden="true"></iconify-icon>
+            <span>Code <small class="coming-soon-pill">Coming Soon</small></span>
+          </a>
+          <span class="resource-card resource-card-placeholder" title="Pretrained checkpoints coming soon">
+            <iconify-icon class="resource-icon resource-icon-model" icon="mdi:weight-kilogram" aria-hidden="true"></iconify-icon>
+            <span>Checkpoints <small class="coming-soon-pill">Soon</small></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content-section" id="overview">
+      <div class="container content-wide">
+        <div class="overview-lead">
+          <p class="lead-paragraph">
+            Long-horizon manipulation requires remembering both <strong>scene states</strong> and <strong>what changed between them</strong>.
+            Sparse keyframes miss critical intervening motion, whereas dense video histories accumulate redundant frames and slow down readout.
+            <strong>WeaveMem</strong> organizes demonstration and execution histories into streaming <em>anchor–dynamics blocks</em>, pairing
+            visual anchors with compact interval dynamics extracted by <strong>DynEx</strong> and selecting relevant blocks at inference with
+            training-free <strong>DynSelect</strong>.
+          </p>
+        </div>
+
+        <figure class="weavemem-figure">
+          <img src="static/images/weavemem/overview.png" alt="Overview of WeaveMem streaming visual memory and benchmark performance">
+          <figcaption><strong>Overview of WeaveMem.</strong> Left: comparison with current-only and keyframe-history VLA policies. Right: joint data–compute scaling up to 85.00% on RoboMME, H100 latency–success trade-off, and overall gains on RoboMME and MIKASA-Robo-VLA-30.</figcaption>
+        </figure>
+
+        <div class="weavemem-key-grid" aria-label="WeaveMem core components">
+          <article class="weavemem-key-card">
+            <span>Streaming organization</span>
+            <h3>Anchor–Dynamics Blocks</h3>
+            <p>Interleaves visual anchors with subsequent interval dynamics on a shared stage timeline, extending only the active tail and preserving causal prefix KV states without recomputation.</p>
+          </article>
+          <article class="weavemem-key-card">
+            <span>Interval compression</span>
+            <h3>DynEx Extractor</h3>
+            <p>Compresses multi-frame transitions relative to an anchor latent under motion-weighted reconstruction, temporal-difference, optical-flow, and dynamic-mask supervision.</p>
+          </article>
+          <article class="weavemem-key-card">
+            <span>Selective readout</span>
+            <h3>Training-Free DynSelect</h3>
+            <p>Scores history blocks via early-layer visual, instruction, and state queries, passing top-\(k\) complete blocks to the action module for a \(1.68\times\) H100 speedup while retaining the full cache.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content-section" id="model">
+      <div class="container content-wide">
+        <h2 class="section-title">The Method</h2>
+        <p class="body-paragraph">
+          For both demonstration and execution stages \(s \in \{\mathrm{demo}, \mathrm{exec}\}\), WeaveMem structures past observations into
+          completed blocks \(B_i = [K_{\tau_i};\, M_{(\tau_i, \tau_{i+1}]}]\) followed by an active tail \(U_{t_s} = [K_{\tau_N};\, M_{(\tau_N, t_s]}]\).
+          Shared Fourier temporal embeddings place sparse visual anchors and denser dynamics tokens on a common stage-relative timeline.
+        </p>
+
+        <figure class="weavemem-figure">
+          <img src="static/images/weavemem/method.png" alt="WeaveMem streaming state-change memory architecture">
+          <figcaption><strong>Streaming state–change memory.</strong> Visual anchors retain scene states while dynamics tokens capture interval changes. New observations extend the active tail until the next anchor closes the block.</figcaption>
+        </figure>
+
+        <div class="weavemem-dual-grid">
+          <figure class="weavemem-figure">
+            <img src="static/images/weavemem/dynex.png" alt="DynEx anchor-conditioned dynamics compression module">
+            <figcaption><strong>DynEx Module.</strong> Frozen video VAE latents of the anchor and interval frames are compressed into dynamics tokens and trained to preserve action-critical changed regions.</figcaption>
+          </figure>
+          <figure class="weavemem-figure">
+            <img src="static/images/weavemem/dynselect.png" alt="DynSelect context-guided block selection">
+            <figcaption><strong>DynSelect Readout.</strong> Early-layer context queries rank complete anchor–dynamics blocks under budget \(k\) without mutating persistent history KV states.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content-section" id="efficiency">
+      <div class="container content-wide">
+        <h2 class="section-title">Memory Budget &amp; Inference Efficiency</h2>
+        <div class="paragraph-with-reference">
+          <p class="body-paragraph">
+            With 40-frame anchors, WeaveMem uses only about 104 history tokens per 40 frames—<strong>18.75% fewer</strong> than a denser
+            20-frame keyframe baseline (128 tokens)—yet scales to <strong>85.00%</strong> success at \(9\times\) experience on RoboMME
+            <a class="inline-ref" href="#ref-robomme" data-ref="ref-robomme">[1]</a>. Online prefix KV reuse and DynSelect (\(k=9\)) cut
+            mean H100 policy readout latency from <strong>163.68 ms</strong> to <strong>97.17 ms</strong> (\(1.68\times\) speedup), while
+            overlapping DynEx encoding with action-chunk execution keeps the full control cycle within <strong>+3.8%</strong> of a memory-free \(\pi_{0.5}\) policy.
+          </p>
+        </div>
+
+        <div class="weavemem-benchmark-strip" aria-label="WeaveMem evaluation suite">
+          <span>RoboMME (800 Eps)</span>
+          <span>MIKASA-30 (600 Eps)</span>
+          <span>0.3× → 9× Scaling</span>
+          <span>1.68× H100 Speedup</span>
+          <span>Dual YAM Real-Robot</span>
+        </div>
+
+        <div class="data-half-grid">
+          <div class="data-pie-panel" data-data-pie-panel>
+            <div class="interactive-panel-copy">
+              <span class="eyebrow-label">Compact block representation</span>
+              <h3>Tokens per 40-frame block</h3>
+            </div>
+            <div class="data-pie-plot" data-data-pie aria-label="Interactive block token budget donut chart"></div>
+          </div>
+          <div class="data-pipeline-panel" aria-label="WeaveMem streaming execution pipeline">
+            <div class="interactive-panel-copy">
+              <span class="eyebrow-label">Streaming execution</span>
+              <h3>From incoming frames to selective action readout</h3>
+            </div>
+            <div class="data-pipeline-flow">
+              <svg class="data-pipeline-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path class="data-flow-line data-flow-line-red" d="M43 15 H57"></path>
+                <path class="data-flow-line data-flow-line-blue" d="M75 25 V40"></path>
+                <path class="data-flow-line data-flow-line-green" d="M57 50 H43"></path>
+                <path class="data-flow-line data-flow-line-blue" d="M25 60 V75"></path>
+              </svg>
+              <div class="data-pipeline-step data-pipeline-step-1">
+                <span>01</span>
+                <strong>Anchor &amp; DynEx Encoding</strong>
+              </div>
+              <div class="data-pipeline-step data-pipeline-step-2">
+                <span>02</span>
+                <strong>Shared Stage Timeline</strong>
+              </div>
+              <div class="data-pipeline-step data-pipeline-step-3">
+                <span>03</span>
+                <strong>Causal Prefix KV Reuse</strong>
+              </div>
+              <div class="data-pipeline-step data-pipeline-step-4">
+                <span>04</span>
+                <strong>Top-k Block DynSelect</strong>
+              </div>
+              <div class="data-pipeline-step data-pipeline-step-5 data-pipeline-step-final">
+                <span>05</span>
+                <strong>Action Chunk Execution + Async Encoding</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="weavemem-figure">
+          <img src="static/images/weavemem/latency_success.png" alt="Inference latency versus task success on RoboMME">
+          <figcaption><strong>H100 inference latency and RoboMME success at 90K updates.</strong> Filled markers denote KV reuse; open markers denote full recomputation. With only 3 blocks, WeaveMem matches full-history 20-frame keyframes at substantially lower latency.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section content-section" id="results">
+      <div class="container content-wide">
+        <h2 class="section-title">Simulation &amp; Scaling Results</h2>
+        <div class="paragraph-with-reference">
+          <p class="body-paragraph">
+            Across 16 tasks in RoboMME <a class="inline-ref" href="#ref-robomme" data-ref="ref-robomme">[1]</a> and 30 short-, medium-, and
+            long-horizon tasks in MIKASA-Robo-VLA-30 <a class="inline-ref" href="#ref-mikasa" data-ref="ref-mikasa">[2]</a>, pairing visual states
+            with interval dynamics consistently outperforms memory-free and snapshot-only policies, and unlocks steep scaling gains from additional
+            demonstrations and updates.
+          </p>
+        </div>
+
+        <div class="vertical-results-panel" data-vertical-results>
+          <div class="vertical-results-header">
+            <div>
+              <span class="eyebrow-label">Interactive benchmark suite</span>
+              <h3>Scaling, RoboMME, MIKASA-30, and Dual YAM</h3>
+            </div>
+          </div>
+          <div class="vertical-chart-stage">
+            <button class="vertical-chart-arrow vertical-chart-prev" type="button" aria-label="Previous chart" data-vertical-prev>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"></path>
+              </svg>
+            </button>
+            <div class="vertical-charts-viewport">
+              <div class="vertical-charts-grid" data-vertical-charts></div>
+            </div>
+            <button class="vertical-chart-arrow vertical-chart-next" type="button" aria-label="Next chart" data-vertical-next>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8.6 19.4 7.4-7.4-7.4-7.4L10 3.2 18.8 12 10 20.8z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="vertical-chart-progress" data-vertical-progress aria-label="Chart progress"></div>
+        </div>
+
+        <div class="tables-panel" data-enhanced-tables style="margin-top: 2.2rem;">
+          <div class="tables-panel-header">
+            <span class="eyebrow-label">Quantitative summary</span>
+            <h3>Key ablations and fixed-budget selection on RoboMME</h3>
+          </div>
+          <div class="tables-grid">
+            <div class="table-card">
+              <h4>History Content &amp; Temporal Grounding (20K Ablation)</h4>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Variant</th>
+                      <th>Count.</th>
+                      <th>Perm.</th>
+                      <th>Ref.</th>
+                      <th>Imit.</th>
+                      <th>Avg. (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Current-only &pi;<sub>0.5</sub></td>
+                      <td>27.00</td>
+                      <td>11.00</td>
+                      <td>15.50</td>
+                      <td>10.00</td>
+                      <td>15.88</td>
+                    </tr>
+                    <tr>
+                      <td>Keyframes only</td>
+                      <td>48.00</td>
+                      <td>49.00</td>
+                      <td>46.50</td>
+                      <td>34.00</td>
+                      <td>44.38</td>
+                    </tr>
+                    <tr>
+                      <td>Dynamics only</td>
+                      <td>77.50</td>
+                      <td>23.50</td>
+                      <td>34.50</td>
+                      <td>40.00</td>
+                      <td>43.88</td>
+                    </tr>
+                    <tr>
+                      <td>W/o dynamics time</td>
+                      <td>81.00</td>
+                      <td>53.00</td>
+                      <td>41.50</td>
+                      <td>37.50</td>
+                      <td>53.25</td>
+                    </tr>
+                    <tr>
+                      <td><strong>WeaveMem (Complete)</strong></td>
+                      <td class="is-best">83.00</td>
+                      <td class="is-best">53.50</td>
+                      <td class="is-best">55.00</td>
+                      <td class="is-best">49.50</td>
+                      <td class="is-best">60.25</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <h4>History Selection at Fixed Block Budgets (9× / 90K)</h4>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Budget <em>k</em></th>
+                      <th>DynSelect (ms)</th>
+                      <th>Uniform (%)</th>
+                      <th>Random (%)</th>
+                      <th>DynSelect (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2 blocks</td>
+                      <td>82.46</td>
+                      <td>26.00</td>
+                      <td>28.00</td>
+                      <td class="is-best">39.13</td>
+                    </tr>
+                    <tr>
+                      <td>5 blocks</td>
+                      <td>90.83</td>
+                      <td>49.75</td>
+                      <td>54.00</td>
+                      <td class="is-best">70.50</td>
+                    </tr>
+                    <tr>
+                      <td>10 blocks</td>
+                      <td>98.89</td>
+                      <td>72.00</td>
+                      <td>77.88</td>
+                      <td class="is-best">81.13</td>
+                    </tr>
+                    <tr>
+                      <td>Full history</td>
+                      <td>126.99</td>
+                      <td>85.00</td>
+                      <td>85.00</td>
+                      <td>85.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-gallery" data-demo-gallery>
+          <div class="demo-gallery-copy">
+            <span class="eyebrow-label">Qualitative gallery</span>
+            <h3>Interval evidence &amp; context-guided history retrieval</h3>
+            <p>Browse paired simulation rollouts and DynSelect block-score visualizations across occlusion tracking, contact-order imitation, and delayed cue recall.</p>
+          </div>
+          <div class="demo-gallery-stage">
+            <button class="demo-gallery-arrow demo-gallery-prev" type="button" aria-label="Previous figure" data-demo-prev>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"></path>
+              </svg>
+            </button>
+            <div class="demo-gallery-viewport">
+              <div class="demo-gallery-track" data-demo-track>
+                <article class="demo-card is-active" data-demo-card>
+                  <img src="static/images/weavemem/qualitative_dynamics.png" alt="VideoUnmaskSwap and PatternLock interval dynamics qualitative comparison">
+                </article>
+                <article class="demo-card" data-demo-card>
+                  <img src="static/images/weavemem/adaptive_readout.png" alt="PickHighlight and RouteStick adaptive block selection scores">
+                </article>
+                <article class="demo-card" data-demo-card>
+                  <img src="static/images/weavemem/real_robot.png" alt="Dual YAM real-robot setups and success rates">
+                </article>
+              </div>
+            </div>
+            <button class="demo-gallery-arrow demo-gallery-next" type="button" aria-label="Next figure" data-demo-next>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8.6 19.4 7.4-7.4-7.4-7.4L10 3.2 18.8 12 10 20.8z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="demo-gallery-dots" data-demo-dots></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content-section" id="real-robot">
+      <div class="container content-wide">
+        <h2 class="section-title">Real-Robot Experiments on Dual YAM</h2>
+        <p class="body-paragraph">
+          We validate real-world transfer on a physical bimanual <strong>Dual YAM</strong> robot across two memory-dependent manipulation tasks:
+          <em>whiteboard writing</em> (reproducing a demonstrated pen trajectory) and <em>cup swapping</em> (lifting the cup hiding a red block after
+          three identical cups exchange positions). At a comparable history-token budget, replacing half of the 1&nbsp;s snapshots with DynEx interval
+          dynamics (2&nbsp;s anchors) raises closed-loop success over 30 trials per task from <strong>26.67% to 60.00%</strong> on whiteboard writing
+          and from <strong>36.67% to 63.33%</strong> on cup swapping.
+        </p>
+
+        <figure class="weavemem-figure">
+          <img src="static/images/weavemem/real_robot.png" alt="Real-robot setups and task success on Dual YAM">
+          <figcaption><strong>Real-robot setups and measured success on Dual YAM.</strong> Evaluated over 30 closed-loop trials per policy and task.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section citation-section" id="citation">
+      <div class="container content-wide">
+        <div class="bibtex-header">
+          <h2 class="section-title no-accent">Citation &amp; Code Release</h2>
+          <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m0 16H10V7h9z"></path>
+            </svg>
+            <span class="copy-text">Copy</span>
+          </button>
+        </div>
+        <p class="citation-note">Source code and pretrained checkpoints are being finalized for public release (<a href="https://github.com/Wyatt2021/WeaveMem" target="_blank" rel="noopener noreferrer">github.com/Wyatt2021/WeaveMem</a>, Coming Soon).</p>
+        <div class="references-mobile" data-reference-mobile aria-label="References"></div>
+        <pre id="bibtex-code"><code>@article{xu2026weavemem,
+  title={WeaveMem: Scalable Streaming Memory with Interval Dynamics},
+  author={Xu, Duo and Wei, Ziyu and Wang, Ziqin and Hu, Jie and Xie, Jiahao and Liu, Si},
+  year={2026},
+  url={https://github.com/Wyatt2021/WeaveMem}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container content-wide">
+      <div class="content has-text-centered">
+        <p data-footer-copy>&copy; 2026 Colalab. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="media-preview-modal" data-media-preview-modal hidden>
+    <button class="media-preview-backdrop" type="button" aria-label="Close preview" data-media-preview-close></button>
+    <figure class="media-preview-frame" role="dialog" aria-modal="true" aria-label="Media preview">
+      <button class="media-preview-close" type="button" aria-label="Close preview" data-media-preview-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"></path>
+        </svg>
+      </button>
+      <div class="media-preview-content" data-media-preview-content></div>
+    </figure>
+  </div>
+</body>
+</html>
