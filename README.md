@@ -3,26 +3,34 @@
 <h1>WeaveMem: Scalable Streaming Memory with Interval Dynamics</h1>
 
 <div>
-    Duo Xu<sup>1,2,*</sup>&emsp;
-    Ziyu Wei<sup>1,*</sup>&emsp;
-    Ziqin Wang<sup>1,2</sup>&emsp;
-    Jie Hu<sup>2</sup>&emsp;
-    Jiahao Xie<sup>1,&dagger;</sup>&emsp;
-    Si Liu<sup>1,&dagger;</sup>
+    <a href="https://openreview.net/profile?id=~Duo_Xu7">Duo Xu</a><sup>1,2,*</sup>&emsp;
+    <a href="https://openreview.net/profile?id=~Ziyu_Wei2">Ziyu Wei</a><sup>1,*</sup>&emsp;
+    <a href="https://openreview.net/profile?id=~Ziqin_Wang2">Ziqin Wang</a><sup>1,2,&dagger;</sup>&emsp;
+    <a href="https://openreview.net/profile?id=~Jie_Hu4">Jie Hu</a><sup>2</sup>&emsp;
+    <a href="https://openreview.net/profile?id=~Jiahao_Xie2">Jiahao Xie</a><sup>1,&dagger;</sup>&emsp;
+    <a href="https://openreview.net/profile?id=~Si_Liu5">Si Liu</a><sup>1</sup>
 </div>
 <div>
     <sup>1</sup>Colab, Beihang University&emsp;
-    <sup>2</sup>Meituan&emsp;
-    <sub>(<sup>*</sup>Equal contribution,&ensp;<sup>&dagger;</sup>Corresponding authors)</sub>
+    <sup>2</sup>Meituan
+</div>
+<div>
+    <sub><sup>*</sup>Equal contribution&emsp;<sup>&dagger;</sup>Corresponding authors</sub>
 </div>
 
 <br/>
 
 <div>
-    <a href="#-release-plan">
+    <a href="https://arxiv.org/abs/2612.34096">
+        <img src="https://img.shields.io/badge/arXiv-2612.34096-B31B1B.svg?logo=arxiv&logoColor=white" alt="arXiv 2612.34096">
+    </a>
+    <a href="https://arxiv.org/pdf/2612.34096">
+        <img src="https://img.shields.io/badge/Paper-PDF-EC1C24.svg?logo=adobeacrobatreader&logoColor=white" alt="Paper PDF">
+    </a>
+    <a href="#release-plan">
         <img src="https://img.shields.io/badge/Code-Coming_Soon-F58220.svg?logo=github" alt="Code Coming Soon">
     </a>
-    <a href="#-release-plan">
+    <a href="#release-plan">
         <img src="https://img.shields.io/badge/Checkpoints-Coming_Soon-FFD21E.svg?logo=huggingface&logoColor=black" alt="Checkpoints Coming Soon">
     </a>
     <a href="LICENSE">
@@ -38,14 +46,27 @@
 
 ## Overview
 
-Official repository for **WeaveMem: Scalable Streaming Memory with Interval Dynamics**. WeaveMem organizes streaming demonstration and execution histories into interleaved anchor–dynamics blocks (**DynEx**) and selects relevant blocks at inference via training-free context-guided readout (**DynSelect**) for long-horizon vision-language-action manipulation.
+Official repository for **[WeaveMem: Scalable Streaming Memory with Interval Dynamics](https://arxiv.org/abs/2612.34096)**. WeaveMem organizes streaming demonstration and execution histories into interleaved anchor–dynamics blocks (**DynEx**) and selects relevant blocks at inference via training-free context-guided readout (**DynSelect**) for long-horizon vision-language-action manipulation.
 
 ## Release Plan
 
+- [x] Paper on arXiv ([arXiv:2612.34096](https://arxiv.org/abs/2612.34096))
 - [ ] WeaveMem policy training & streaming inference code (*Coming Soon*)
 - [ ] DynEx interval extractor & DynSelect evaluation suite (*Coming Soon*)
-- [ ] Pretrained checkpoints on RoboMME & MIKASA-Robo-VLA-30 (*Coming Soon*)
-- [ ] Paper link & BibTeX (*Coming Soon*)
+- [ ] Pretrained checkpoints on RoboMME (*Coming Soon*)
+
+## Citation
+
+If you find WeaveMem useful for your research, please consider citing:
+
+```bibtex
+@article{xu2026weavemem,
+  title   = {WeaveMem: Scalable Streaming Memory with Interval Dynamics},
+  author  = {Xu, Duo and Wei, Ziyu and Wang, Ziqin and Hu, Jie and Xie, Jiahao and Liu, Si},
+  journal = {arXiv preprint arXiv:2612.34096},
+  year    = {2026}
+}
+```
 
 ## License
 
